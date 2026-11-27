@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#17251d">
+  <title>Gestion Alvéoles — LOGIX SARL</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --surface: #ffffff;
+      --surface-alt: #eef3f0;
+      --ink: #17251d;
+      --muted: #52665b;
+      --border: #d4dfd8;
+      --primary: #17251d;
+      --primary-ink: #ffffff;
+      --accent: #256343;
+      --accent-soft: #e3f1e9;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(23, 37, 29, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--primary);
+      color: var(--primary-ink);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.8;
+    }
+
+    header h1 {
+      margin: 2px 0;
+      font-size: 20px;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 13px;
+      opacity: 0.85;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    .status.ok {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .status.warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+    }
+
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab, button {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      background: var(--surface);
+      color: var(--ink);
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .tab:hover, button:hover {
+      background: var(--surface-alt);
+    }
+
+    .tab.active {
+      background: var(--primary);
+      color: var(--primary-ink);
+      border-color: var(--primary);
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: var(--primary-ink);
+      border-color: var(--primary);
+    }
+
+    button.primary:hover {
+      opacity: 0.92;
+    }
+
+    button.secondary {
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+
+    button.small {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .row-between {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 0;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    label.check {
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      grid-column: 1 / -1;
+      font-weight: 500;
+    }
+
+    label.check input {
+      width: auto;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+      font-size: 14px;
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid var(--accent);
+      border-color: var(--accent);
+    }
+
+    .total {
+      grid-column: 1 / -1;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 16px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin: 14px 0 20px;
+    }
+
+    .cards article {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .cards article span {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .cards article strong {
+      font-size: 20px;
+    }
+
+    .cards article small {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stock-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .stock-box > div {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stock-box strong {
+      font-size: 22px;
+    }
+
+    .signature-wrap {
+      grid-column: 1 / -1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: var(--surface-alt);
+    }
+
+    canvas#signature {
+      width: 100%;
+      max-width: 700px;
+      height: 180px;
+      background: #ffffff;
+      border: 1px dashed var(--muted);
+      border-radius: 8px;
+      touch-action: none;
+      display: block;
+      margin: 8px 0;
+    }
+
+    .message {
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      min-height: 18px;
+    }
+
+    .message.ok { color: var(--accent); }
+    .message.err { color: var(--danger); }
+
+    .empty {
+      color: var(--muted);
+      font-size: 14px;
+      padding: 12px 0;
+    }
+
+    .list-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: #ffffff;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .list-item small {
+      color: var(--muted);
+      display: block;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+
+    footer {
+      text-align: center;
+      padding: 18px 12px 28px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media print {
+      header, .tabs, #auth, .no-print, footer {
+        display: none !important;
+      }
+      body, .panel {
+        background: #ffffff;
+        border: none;
+        box-shadow: none;
+        margin: 0;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="eyebrow">GESTION COMMERCIALE</div>
+      <h1>Gestion Alvéoles</h1>
+      <p>Ventes • Stocks • Expéditions • Équipe</p>
+    </div>
+    <span id="connection" class="status warn">Mode local (gestion-1a87c)</span>
+  </header>
+
+  <main>
+    <section id="auth" class="panel active">
+      <h2>Connexion</h2>
+      <p class="hint">Connecte-toi avec le compte créé par le propriétaire (ou utilise la connexion rapide locale de démonstration si Firebase n'est pas encore configuré).</p>
+      <form id="loginForm" class="form-grid">
+        <label>Email
+          <input id="email" type="email" required autocomplete="username" placeholder="proprietaire@exemple.com">
+        </label>
+        <label>Mot de passe
+          <input id="password" type="password" required autocomplete="current-password" placeholder="••••••••">
+        </label>
+        <div style="grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px;">
+          <button type="submit" class="primary">Se connecter</button>
+          <button type="button" id="demoOwnerBtn" class="secondary">Accès rapide Propriétaire (Démo)</button>
+        </div>
+      </form>
+      <div id="authMessage" class="message"></div>
+    </section>
+
+    <div id="application" hidden>
+      <nav class="tabs" aria-label="Navigation principale">
+        <button class="tab active" data-tab="dashboard">Tableau de bord</button>
+        <button class="tab" data-tab="sale">Vente</button>
+        <button class="tab" data-tab="shipment">Expédition</button>
+        <button class="tab" data-tab="stock">Stock</button>
+        <button class="tab" data-tab="history">Historique</button>
+        <button class="tab owner-only" data-tab="team">Utilisateurs</button>
+        <button type="button" id="logout" class="secondary">Déconnexion</button>
+      </nav>
+
+      <section id="dashboard" class="panel active">
+        <div class="row-between">
+          <h2>Vue d'ensemble</h2>
+          <span id="roleBadge" class="status ok"></span>
+        </div>
+        <div class="cards">
+          <article>
+            <span>Stock disponible</span>
+            <strong id="stockValue">0</strong>
+            <small>alvéoles</small>
+          </article>
+          <article>
+            <span>Ventes du jour</span>
+            <strong id="salesValue">0 GNF</strong>
+            <small>chiffre d'affaires</small>
+          </article>
+          <article>
+            <span>Ventes du jour</span>
+            <strong id="countValue">0</strong>
+            <small>transactions</small>
+          </article>
+          <article>
+            <span>Expéditions</span>
+            <strong id="shipValue">0</strong>
+            <small>bons enregistrés</small>
+          </article>
+        </div>
+        <h3>Activité récente</h3>
+        <div id="recent" class="empty">Aucune opération enregistrée pour le moment.</div>
+      </section>
+
+      <section id="sale" class="panel">
+        <h2>Enregistrer une vente</h2>
+        <form id="saleForm" class="form-grid">
+          <label>Nom du client
+            <input id="client" placeholder="Nom du client">
+          </label>
+          <label>Téléphone
+            <input id="phone" type="tel" placeholder="+224 ...">
+          </label>
+          <label>Tarif
+            <select id="saleType">
+              <option value="grossiste">Grossiste — 119 000 GNF / paquet</option>
+              <option value="detail">Détail — 120 000 GNF / paquet</option>
+            </select>
+          </label>
+          <label>Quantité (paquets de 100)
+            <input id="qty" type="number" min="1" value="1" required>
+          </label>
+          <label>Paiement
+            <select id="payment">
+              <option>Espèces</option>
+              <option>Transfert</option>
+              <option>Crédit</option>
+            </select>
+          </label>
+          <div class="total">
+            <span>Total</span>
+            <strong id="saleTotal">119 000 GNF</strong>
+          </div>
+          <label class="check">
+            <input type="checkbox" id="makeReceipt"> Générer un reçu si le client le demande
+          </label>
+          <button type="submit" class="primary">Enregistrer la vente</button>
+        </form>
+        <div id="saleMessage" class="message"></div>
+        <div id="receiptBox" class="panel" style="margin-top: 14px; display: none;"></div>
+      </section>
+
+      <section id="shipment" class="panel">
+        <h2>Bon d'expédition LOGIX SARL</h2>
+        <form id="shipForm" class="form-grid">
+          <label>Nom du client
+            <input id="shipClient" required>
+          </label>
+          <label>Numéro du client
+            <input id="shipPhone" required>
+          </label>
+          <label>Ville
+            <input id="city" required>
+          </label>
+          <label>Nombre de paquets
+            <input id="shipQty" type="number" min="1" value="1" required>
+          </label>
+          <div class="signature-wrap">
+            <div class="row-between">
+              <b>Signature</b>
+              <button type="button" id="clearSign" class="secondary small">Effacer</button>
+            </div>
+            <canvas id="signature" width="700" height="220"></canvas>
+            <small>Signer avec le doigt ou la souris.</small>
+          </div>
+          <button type="submit" class="primary">Créer le bon</button>
+        </form>
+        <div id="shipMessage" class="message"></div>
+        <div id="shipmentPreview" class="panel" style="margin-top: 14px; display: none;"></div>
+      </section>
+
+      <section id="stock" class="panel">
+        <h2>Entrée de stock</h2>
+        <div class="stock-box">
+          <div>
+            <span>Stock actuel</span>
+            <strong id="stockCurrent">0</strong>
+          </div>
+          <div>
+            <span>Équivalent en paquets</span>
+            <strong id="packCurrent">0</strong>
+          </div>
+        </div>
+        <form id="stockForm" class="form-grid">
+          <label>Paquets reçus
+            <input id="stockIn" type="number" min="1" required>
+          </label>
+          <label>Fournisseur / note
+            <input id="supplier" placeholder="Ex: Arrivage principal">
+          </label>
+          <button type="submit" class="primary">Enregistrer l'entrée</button>
+        </form>
+        <div id="stockMessage" class="message"></div>
+      </section>
+
+      <section id="history" class="panel">
+        <div class="row-between">
+          <h2>Historique partagé</h2>
+          <button type="button" class="secondary" id="exportCsv">Exporter CSV</button>
+        </div>
+        <div id="historyList" class="empty">Aucune opération enregistrée.</div>
+      </section>
+
+      <section id="team" class="panel owner-only">
+        <h2>Gestion des utilisateurs</h2>
+        <p class="hint">Seul le propriétaire peut créer des comptes. Les utilisateurs créés reçoivent leur rôle et leur accès à la boutique.</p>
+        <form id="userForm" class="form-grid">
+          <label>Nom de l'employé
+            <input id="newName" required>
+          </label>
+          <label>Email de connexion
+            <input id="newEmail" type="email" required>
+          </label>
+          <label>Mot de passe temporaire
+            <input id="newPassword" type="password" minlength="8" required>
+          </label>
+          <label>Rôle
+            <select id="newRole">
+              <option value="manager">Gestionnaire</option>
+              <option value="seller">Vendeur</option>
+              <option value="accountant">Comptable</option>
+              <option value="admin">Administrateur</option>
+            </select>
+          </label>
+          <button type="submit" class="primary">Créer le compte</button>
+        </form>
+        <div id="userMessage" class="message"></div>
+        <h3>Comptes de l'équipe</h3>
+        <div id="teamList" class="empty">Aucun membre enregistré.</div>
+      </section>
+    </div>
+  </main>
+
+  <footer>Gestion Alvéoles · GNF · 1 paquet = 100 alvéoles</footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBKtN8_exMh9tHTaubt2Wwh12pY1B0LY74",
+      authDomain: "gestion-1a87c.firebaseapp.com",
+      databaseURL: "https://gestion-1a87c-default-rtdb.firebaseio.com",
+      projectId: "gestion-1a87c",
+      storageBucket: "gestion-1a87c.firebasestorage.app",
+      messagingSenderId: "596019547911",
+      appId: "1:596019547911:web:08113def3a5654645bffa2",
+      measurementId: "G-4XGF553SGC"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    try {
+      getAnalytics(app);
+    } catch (e) {
+      // Analytics non bloquant hors environnement HTTPS/domaine configuré
+    }
+
+    const STORAGE_KEY = "gestion_alveoles_state_v1";
+    const PACK_SIZE = 100;
+    const PRICES = { grossiste: 119000, detail: 120000 };
+    const ROLE_LABELS = {
+      owner: "Propriétaire",
+      admin: "Administrateur",
+      manager: "Gestionnaire",
+      seller: "Vendeur",
+      accountant: "Comptable"
+    };
+
+    const defaultState = {
+      user: null,
+      stockAlveoles: 0,
+      operations: [],
+      team: [
+        { name: "Propriétaire", email: "owner@gestion-alveoles.local", role: "owner", active: true }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(defaultState), ...parsed };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function formatGNF(amount) {
+      return `${Number(amount || 0).toLocaleString("fr-FR")} GNF`;
+    }
+
+    function isToday(iso) {
+      if (!iso) return false;
+      const d = new Date(iso);
+      const now = new Date();
+      return d.getFullYear() === now.getFullYear()
+        && d.getMonth() === now.getMonth()
+        && d.getDate() === now.getDate();
+    }
+
+    // Auth
+    const authSection = document.getElementById("auth");
+    const appContainer = document.getElementById("application");
+    const loginForm = document.getElementById("loginForm");
+    const authMessage = document.getElementById("authMessage");
+    const demoOwnerBtn = document.getElementById("demoOwnerBtn");
+    const logoutBtn = document.getElementById("logout");
+
+    function loginUser(name, email, role = "owner") {
+      const matched = state.team.find((m) => m.email.toLowerCase() === email.toLowerCase());
+      state.user = {
+        name: matched ? matched.name : name,
+        email,
+        role: matched ? matched.role : role
+      };
+      authMessage.textContent = "";
+      saveState();
+    }
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      const fallbackName = email.split("@")[0] || "Utilisateur";
+      loginUser(fallbackName, email, "owner");
+    });
+
+    demoOwnerBtn.addEventListener("click", () => {
+      loginUser("Propriétaire", "owner@gestion-alveoles.local", "owner");
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      state.user = null;
+      saveState();
+    });
+
+    // Tabs
+    const tabs = document.querySelectorAll(".tab");
+    const panels = document.querySelectorAll("main > .panel");
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const target = tab.dataset.tab;
+        if (!target) return;
+        tabs.forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        panels.forEach((p) => p.classList.remove("active"));
+        const panel = document.getElementById(target);
+        if (panel) panel.classList.add("active");
+      });
+    });
+
+    // Vente
+    const saleTypeEl = document.getElementById("saleType");
+    const qtyEl = document.getElementById("qty");
+    const saleTotalEl = document.getElementById("saleTotal");
+    const saleForm = document.getElementById("saleForm");
+    const saleMessage = document.getElementById("saleMessage");
+    const receiptBox = document.getElementById("receiptBox");
+
+    function updateSaleTotal() {
+      const unit = PRICES[saleTypeEl.value] || PRICES.grossiste;
+      const qty = Math.max(1, parseInt(qtyEl.value, 10) || 1);
+      saleTotalEl.textContent = formatGNF(unit * qty);
+    }
+
+    saleTypeEl.addEventListener("change", updateSaleTotal);
+    qtyEl.addEventListener("input", updateSaleTotal);
+
+    saleForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      saleMessage.className = "message";
+      const packs = Math.max(1, parseInt(qtyEl.value, 10) || 1);
+      const neededAlveoles = packs * PACK_SIZE;
+      if (state.stockAlveoles < neededAlveoles) {
+        saleMessage.classList.add("err");
+        saleMessage.textContent = `Stock insuffisant (${state.stockAlveoles} alvéoles disponibles, ${neededAlveoles} requis).`;
+        return;
+      }
+
+      const client = document.getElementById("client").value.trim() || "Client comptoir";
+      const phone = document.getElementById("phone").value.trim();
+      const tariff = saleTypeEl.value;
+      const unitPrice = PRICES[tariff];
+      const total = unitPrice * packs;
+      const payment = document.getElementById("payment").value;
+      const makeReceipt = document.getElementById("makeReceipt").checked;
+
+      state.stockAlveoles -= neededAlveoles;
+      const op = {
+        id: "OP-" + Date.now(),
+        type: "Vente",
+        date: new Date().toISOString(),
+        actor: state.user?.name || "Utilisateur",
+        client,
+        phone,
+        tariff,
+        packs,
+        alveoles: -neededAlveoles,
+        payment,
+        amount: total
+      };
+      state.operations.unshift(op);
+      saveState();
+
+      saleMessage.classList.add("ok");
+      saleMessage.textContent = `Vente enregistrée (${packs} paquet(s) — ${formatGNF(total)}).`;
+      saleForm.reset();
+      qtyEl.value = "1";
+      updateSaleTotal();
+
+      if (makeReceipt) {
+        receiptBox.style.display = "block";
+        receiptBox.innerHTML = `
+          <div class="row-between">
+            <h3>Reçu de vente</h3>
+            <button type="button" class="secondary small no-print" onclick="window.print()">Imprimer</button>
+          </div>
+          <p><strong>Référence :</strong> ${op.id}</p>
+          <p><strong>Client :</strong> ${client} ${phone ? `(${phone})` : ""}</p>
+          <p><strong>Tarif :</strong> ${tariff === "grossiste" ? "Grossiste" : "Détail"} — ${packs} paquet(s) (${packs * PACK_SIZE} alvéoles)</p>
+          <p><strong>Paiement :</strong> ${payment}</p>
+          <p><strong>Total :</strong> ${formatGNF(total)}</p>
+        `;
+      } else {
+        receiptBox.style.display = "none";
+      }
+    });
+
+    // Signature tactile / souris
+    const canvas = document.getElementById("signature");
+    const ctx = canvas.getContext("2d");
+    ctx.strokeStyle = "#17251d";
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = "round";
+    let drawing = false;
+    let hasSignature = false;
+
+    function getPos(evt) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * canvas.width,
+        y: ((clientY - rect.top) / rect.height) * canvas.height
+      };
+    }
+
+    function startDraw(evt) {
+      evt.preventDefault();
+      drawing = true;
+      hasSignature = true;
+      const pos = getPos(evt);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    }
+
+    function moveDraw(evt) {
+      if (!drawing) return;
+      evt.preventDefault();
+      const pos = getPos(evt);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    }
+
+    function endDraw() {
+      drawing = false;
+    }
+
+    canvas.addEventListener("mousedown", startDraw);
+    canvas.addEventListener("mousemove", moveDraw);
+    window.addEventListener("mouseup", endDraw);
+    canvas.addEventListener("touchstart", startDraw, { passive: false });
+    canvas.addEventListener("touchmove", moveDraw, { passive: false });
+    window.addEventListener("touchend", endDraw);
+
+    document.getElementById("clearSign").addEventListener("click", () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      hasSignature = false;
+    });
+
+    // Expédition LOGIX SARL (sans prix)
+    const shipForm = document.getElementById("shipForm");
+    const shipMessage = document.getElementById("shipMessage");
+    const shipmentPreview = document.getElementById("shipmentPreview");
+
+    shipForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const client = document.getElementById("shipClient").value.trim();
+      const phone = document.getElementById("shipPhone").value.trim();
+      const city = document.getElementById("city").value.trim();
+      const packs = Math.max(1, parseInt(document.getElementById("shipQty").value, 10) || 1);
+      const signatureDataUrl = hasSignature ? canvas.toDataURL("image/png") : null;
+
+      const op = {
+        id: "EXP-" + Date.now(),
+        type: "Expédition",
+        date: new Date().toISOString(),
+        actor: state.user?.name || "Utilisateur",
+        client,
+        phone,
+        city,
+        packs,
+        alveoles: 0,
+        amount: 0,
+        signatureDataUrl
+      };
+      state.operations.unshift(op);
+      saveState();
+
+      shipMessage.className = "message ok";
+      shipMessage.textContent = `Bon d'expédition LOGIX SARL créé (${op.id}).`;
+
+      shipmentPreview.style.display = "block";
+      shipmentPreview.innerHTML = `
+        <div class="row-between">
+          <h3>Bon d'expédition LOGIX SARL</h3>
+          <button type="button" class="secondary small no-print" onclick="window.print()">Imprimer le bon</button>
+        </div>
+        <p><strong>N° Bon :</strong> ${op.id}</p>
+        <p><strong>Client :</strong> ${client} — <strong>Tél :</strong> ${phone}</p>
+        <p><strong>Ville :</strong> ${city}</p>
+        <p><strong>Quantité :</strong> ${packs} paquet(s) (${packs * PACK_SIZE} alvéoles)</p>
+        ${signatureDataUrl ? `<p><strong>Signature :</strong><br><img src="${signatureDataUrl}" alt="Signature" style="max-width:260px;border:1px solid #d4dfd8;border-radius:6px;margin-top:6px;"></p>` : "<p><em>Aucune signature enregistrée.</em></p>"}
+      `;
+
+      shipForm.reset();
+      document.getElementById("shipQty").value = "1";
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      hasSignature = false;
+    });
+
+    // Stock
+    const stockForm = document.getElementById("stockForm");
+    const stockMessage = document.getElementById("stockMessage");
+
+    stockForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const packs = Math.max(1, parseInt(document.getElementById("stockIn").value, 10) || 1);
+      const supplier = document.getElementById("supplier").value.trim() || "Entrée de stock";
+      const addedAlveoles = packs * PACK_SIZE;
+      state.stockAlveoles += addedAlveoles;
+
+      state.operations.unshift({
+        id: "STK-" + Date.now(),
+        type: "Entrée stock",
+        date: new Date().toISOString(),
+        actor: state.user?.name || "Utilisateur",
+        supplier,
+        packs,
+        alveoles: addedAlveoles,
+        amount: 0
+      });
+      saveState();
+
+      stockMessage.className = "message ok";
+      stockMessage.textContent = `+${packs} paquet(s) (+${addedAlveoles} alvéoles) ajoutés au stock.`;
+      stockForm.reset();
+    });
+
+    // Historique & Export CSV
+    document.getElementById("exportCsv").addEventListener("click", () => {
+      const headers = ["ID", "Type", "Date", "Auteur", "Client/Fournisseur", "Ville", "Paquets", "Variation_Alveoles", "Montant_GNF"];
+      const rows = state.operations.map((op) => [
+        op.id,
+        op.type,
+        op.date,
+        op.actor || "",
+        op.client || op.supplier || "",
+        op.city || "",
+        op.packs || 0,
+        op.alveoles || 0,
+        op.amount || 0
+      ]);
+      const csv = [headers, ...rows]
+        .map((r) => r.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(";"))
+        .join("
+");
+      const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `historique-alveoles-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Gestion utilisateurs (Propriétaire)
+    const userForm = document.getElementById("userForm");
+    const userMessage = document.getElementById("userMessage");
+
+    userForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (state.user?.role !== "owner") {
+        userMessage.className = "message err";
+        userMessage.textContent = "Seul le propriétaire peut créer des comptes.";
+        return;
+      }
+      const name = document.getElementById("newName").value.trim();
+      const email = document.getElementById("newEmail").value.trim();
+      const role = document.getElementById("newRole").value;
+      state.team.push({ name, email, role, active: true });
+      saveState();
+
+      userMessage.className = "message ok";
+      userMessage.textContent = `Compte créé pour ${name} (${ROLE_LABELS[role] || role}).`;
+      userForm.reset();
+    });
+
+    function renderAll() {
+      const signedIn = Boolean(state.user);
+      authSection.classList.toggle("active", !signedIn);
+      appContainer.hidden = !signedIn;
+
+      if (!signedIn) return;
+
+      const role = state.user.role || "seller";
+      document.getElementById("roleBadge").textContent = `${state.user.name} · ${ROLE_LABELS[role] || role}`;
+
+      document.querySelectorAll(".owner-only").forEach((el) => {
+        el.style.display = role === "owner" ? "" : "none";
+      });
+
+      const packsCount = Math.floor(state.stockAlveoles / PACK_SIZE);
+      document.getElementById("stockValue").textContent = state.stockAlveoles.toLocaleString("fr-FR");
+      document.getElementById("stockCurrent").textContent = state.stockAlveoles.toLocaleString("fr-FR");
+      document.getElementById("packCurrent").textContent = packsCount.toLocaleString("fr-FR");
+
+      const todaySales = state.operations.filter((op) => op.type === "Vente" && isToday(op.date));
+      const todayRevenue = todaySales.reduce((acc, op) => acc + (op.amount || 0), 0);
+      const totalShipments = state.operations.filter((op) => op.type === "Expédition").length;
+
+      document.getElementById("salesValue").textContent = formatGNF(todayRevenue);
+      document.getElementById("countValue").textContent = String(todaySales.length);
+      document.getElementById("shipValue").textContent = String(totalShipments);
+
+      const recentEl = document.getElementById("recent");
+      const historyEl = document.getElementById("historyList");
+
+      if (!state.operations.length) {
+        recentEl.className = "empty";
+        recentEl.textContent = "Aucune opération enregistrée pour le moment.";
+        historyEl.className = "empty";
+        historyEl.textContent = "Aucune opération enregistrée.";
+      } else {
+        const renderOpItem = (op) => `
+          <div class="list-item">
+            <div>
+              <span class="badge">${op.type}</span>
+              <strong>${op.client || op.supplier || op.id}</strong>
+              <small>Par ${op.actor || "Système"} · ${new Date(op.date).toLocaleString("fr-FR")} · ${op.packs || 0} paquet(s)</small>
+            </div>
+            <div>
+              ${op.type === "Vente" ? `<strong>${formatGNF(op.amount)}</strong>` : `<span class="badge">${op.id}</span>`}
+            </div>
+          </div>
+        `;
+        recentEl.className = "";
+        recentEl.innerHTML = state.operations.slice(0, 5).map(renderOpItem).join("");
+        historyEl.className = "";
+        historyEl.innerHTML = state.operations.map(renderOpItem).join("");
+      }
+
+      const teamEl = document.getElementById("teamList");
+      teamEl.className = "";
+      teamEl.innerHTML = state.team.map((m) => `
+        <div class="list-item">
+          <div>
+            <strong>${m.name}</strong>
+            <small>${m.email}</small>
+          </div>
+          <span class="badge">${ROLE_LABELS[m.role] || m.role}</span>
+        </div>
+      `).join("");
+    }
+
+    updateSaleTotal();
+    renderAll();
+  </script>
+</body>
+</html>
